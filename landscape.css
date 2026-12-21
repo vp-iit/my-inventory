@@ -77,6 +77,142 @@
   color: var(--ink);
 }
 
+.profile {
+  max-width: 1000px;
+  margin-inline: auto;
+  padding-block: clamp(36px, 6vw, 76px);
+}
+
+.profile-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 700px) minmax(192px, 210px);
+  align-items: center;
+  gap: clamp(24px, 5vw, 64px);
+  padding-bottom: 32px;
+}
+
+.profile-portrait {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+}
+
+.profile-coding-sprite {
+  display: block;
+  width: 192px;
+  height: 176px;
+  background: url("vidisha-coding.png") 0 0 / 900% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+.profile-intro p {
+  margin-top: 20px;
+  font-size: clamp(17px, 2vw, 20px);
+  line-height: 1.7;
+}
+
+.profile-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 310px);
+  gap: clamp(32px, 5vw, 56px);
+  border-top: 1px solid var(--rule);
+  padding-top: 32px;
+}
+
+.profile-story {
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+.profile-story section + section { margin-top: 32px; }
+.profile-story p { margin-top: 12px; }
+.profile-story .text-link { margin-top: 14px; }
+
+.profile-summary {
+  align-self: start;
+  padding: 16px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.landscape .profile-summary h2 { font-size: 23px; }
+.profile-summary section:not([hidden]) + section:not([hidden]) { margin-top: 28px; }
+.profile-summary ul { color: var(--muted); }
+.profile-summary li::marker { color: var(--accent); }
+
+.profile-carousel-picker:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: 20px;
+  padding: 3px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--paper);
+}
+
+.profile-carousel-picker button,
+.profile-carousel-navigation button {
+  min-height: 44px;
+  padding: 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.profile-carousel-picker button[aria-pressed="true"],
+.profile-carousel-navigation button:hover {
+  background: #49342c;
+  color: var(--ink);
+}
+
+.profile-carousel-picker button:hover { color: var(--ink); }
+.profile-summary button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.profile-carousel-slides[aria-live] { min-height: 230px; padding: 0 4px 12px; }
+
+.profile-carousel-navigation:not([hidden]) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+}
+
+.profile-carousel-navigation button {
+  width: 44px;
+  border: 1px solid var(--rule);
+  color: var(--accent);
+  font-size: 20px;
+}
+
+.profile-carousel-position { font-size: 12px; color: var(--muted); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .profile-coding-sprite { animation: profile-type .8s steps(8) 4 both; }
+  .profile-carousel-slides[aria-live] section:not([hidden]) { animation: profile-card-enter .22s ease-out; }
+}
+
+@keyframes profile-type {
+  from { background-position-x: 0%; }
+  to { background-position-x: 100%; }
+}
+
+@keyframes profile-card-enter {
+  from { opacity: 0; transform: translateX(4px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@media (max-width: 740px) {
+  .profile-intro { grid-template-columns: minmax(0, 1fr); }
+  .profile-portrait { grid-row: 1; justify-self: start; }
+  .profile-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
 .vidisha-greeting {
   position: absolute;
   left: 57%;

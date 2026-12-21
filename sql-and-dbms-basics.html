@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SQL and DBMS basics — My Inventory</title>
+  <link rel="icon" href="vp-icon-warm.png" type="image/png" sizes="64x64">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="showcase.css">
+  <link rel="stylesheet" href="landscape.css">
+  <style>
+    .dbms-diagram { margin: 20px 0; }
+    .notebook-page .dbms-diagram .mermaid { text-align: center; }
+    .dbms-diagram svg { display: block; max-width: 100%; height: auto; margin-inline: auto; }
+    .dbms-diagram figcaption { margin-top: 8px; color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body class="showcase landscape">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header shell">
+    <a class="identity" href="landscape.html">
+      <img class="brand-icon" src="vp-icon-warm.png" alt="" width="42" height="42">
+      <span>My Inventory <small>Vidisha Pandey</small></span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="landscape.html">Home</a>
+      <a class="active" href="landscape.html#posts">Posts</a>
+      <a href="about.html">About</a>
+    </nav>
+  </header>
+  <main id="main" class="shell">
+    <article class="detail notebook-page">
+      <a class="text-link" href="landscape.html#posts"><span aria-hidden="true">←</span> Back to posts</a>
+      <header class="detail-header">
+        <span class="eyebrow">DBMS</span>
+        <h1>SQL and DBMS basics</h1>
+        <p>Revision diary — why we need databases, what SQL is, and what happens when we access a row.</p>
+      </header>
+
+      <section>
+        <h2>Why do we need SQL and databases?</h2>
+        <p>Today I revised the basics of SQL and database management systems. I want to keep returning to these fundamentals so they stay fresh in my mind.</p>
+        <p>When we have a small amount of data, we can manage it with pen and paper. As the data grows, we might switch to Excel, where we can organize information in rows and columns. When datasets grow to millions or billions of records, spreadsheets become increasingly difficult to manage.</p>
+        <ul>
+          <li><strong>Scalability.</strong> Spreadsheets have size and performance limits. A database management system (DBMS) is designed to handle large datasets efficiently.</li>
+          <li><strong>Concurrency.</strong> When multiple users edit the same data, their changes can conflict. Database transactions and concurrency control help coordinate those changes.</li>
+          <li><strong>Data integrity.</strong> A DBMS can enforce rules such as unique IDs, required values, valid ranges, and relationships between tables.</li>
+          <li><strong>Complex questions.</strong> Finding patterns, joining datasets, filtering records, and calculating summaries over large volumes of data can be expensive in a spreadsheet. A DBMS has indexes and query optimization techniques to make appropriate queries more efficient.</li>
+          <li><strong>Security and auditability.</strong> Database roles and permissions control who can read or modify data. Logging and auditing, when configured, help track activity.</li>
+          <li><strong>Reliability.</strong> A power failure can cause unsaved changes to be lost. Transaction logs, crash recovery, and backups help a DBMS protect and recover data.</li>
+        </ul>
+        <p>Excel also supports validation, collaboration, permissions, and version history in supported environments. A DBMS becomes particularly valuable as the volume of data, number of users, and need for centralized controls increase. SQL gives us a way to interact with relational databases.</p>
+      </section>
+
+      <section>
+        <h2>What is SQL?</h2>
+        <p>SQL stands for <strong>Structured Query Language</strong>. It is used to query, add, update, and delete data, define tables, and manage access in relational database systems.</p>
+        <p>SQL queries are declarative. We describe the result we want, and the DBMS decides how to retrieve it.</p>
+        <pre><code>SELECT name
+FROM students
+WHERE marks &gt;= 80;</code></pre>
+        <p>Here I am asking for the names of students who scored at least 80 marks. The database engine chooses an execution plan, which could involve scanning the table or using an appropriate index.</p>
+        <figure class="dbms-diagram">
+          <pre class="mermaid">flowchart TD
+    accTitle: How SQL communicates with a database
+    accDescr: An application sends a SQL query to a DBMS. The DBMS accesses the database and sends the query result back to the application.
+    A[Application or user] -->|SQL query| B[DBMS]
+    B -->|Read or write| C[(Database)]
+    C -->|Data| B
+    B -->|Query result| A</pre>
+          <figcaption>A SQL query goes to the DBMS, which manages access to the database.</figcaption>
+        </figure>
+      </section>
+
+      <section>
+        <h2>Database vs. DBMS</h2>
+        <p>A <strong>database</strong> is an organized collection of data. I can think of a relational database as a folder containing multiple related tables. Each table is like an Excel sheet with rows (records) and columns (attributes). Tables can be connected through keys, such as a student ID.</p>
+        <p>A <strong>database management system</strong> is the software that stores, retrieves, modifies, and protects that data. PostgreSQL, MySQL, and SQLite are examples of relational database management systems (RDBMSs).</p>
+      </section>
+
+      <section>
+        <h2>How is data stored?</h2>
+        <p>We see rows and columns when we query a relational database, but the storage engine organizes the data internally. Many traditional relational databases use small blocks of storage called <strong>pages</strong>. A page may contain multiple rows, and a table may span many pages.</p>
+        <figure class="dbms-diagram">
+          <pre class="mermaid">flowchart TD
+    accTitle: From a table to data pages
+    accDescr: A students table can span several data pages, each of which may contain multiple rows.
+    T[Students table] --> P1[Page 1]
+    T --> P2[Page 2]
+    T --> P3[Page 3]
+    P1 --> R1[Rows]
+    P2 --> R2[Rows]
+    P3 --> R3[Rows]</pre>
+          <figcaption>A simplified view of how a row-oriented table can be organized into pages.</figcaption>
+        </figure>
+        <p>Page size and file layouts vary across database engines. Some databases use multiple files, while others, such as SQLite, can store a database in a single main file. The database manages storage internally.</p>
+      </section>
+
+      <section>
+        <h2>How is a row retrieved?</h2>
+        <p>When the DBMS needs a row, it locates the page containing that row, often with the help of an index or a table scan. It checks whether the page is already in an area of memory called the <strong>buffer pool</strong> (or page cache).</p>
+        <figure class="dbms-diagram">
+          <pre class="mermaid">flowchart TD
+    accTitle: Retrieving a data page
+    accDescr: If a required page is cached, read it from memory. Otherwise, load it from storage into memory, then read the requested row.
+    Q[Query needs a data page] --> C{Page in memory?}
+    C -->|Yes| M[Read page from buffer pool]
+    C -->|No| D[Read page from disk]
+    D --> L[Load page into buffer pool]
+    L --> M
+    M --> R[Read requested row]</pre>
+          <figcaption>A cache hit avoids a storage read. A cache miss requires loading the page into memory.</figcaption>
+        </figure>
+        <p>Pages that are used frequently or recently may stay in the buffer pool so later queries can access them quickly. When memory fills up, the DBMS may evict less useful pages to make room. <a href="https://www.postgresql.org/docs/current/glossary.html">PostgreSQL's glossary of storage terms</a> is a good reference for pages and buffers.</p>
+      </section>
+    </article>
+  </main>
+  <footer class="site-footer shell">
+    <span>Vidisha Pandey - FDE</span>
+  </footer>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.12.2/dist/mermaid.esm.min.mjs';
+
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: 'base',
+      themeVariables: {
+        background: '#2d2321',
+        primaryColor: '#382b26',
+        primaryBorderColor: '#916b65',
+        primaryTextColor: '#f1e6dc',
+        textColor: '#f1e6dc',
+        lineColor: '#e0b48d',
+        edgeLabelBackground: '#2d2321',
+        fontFamily: 'system-ui, sans-serif',
+        fontSize: '15px'
+      },
+      flowchart: { htmlLabels: false, curve: 'linear' }
+    });
+
+    for (const [index, diagram] of document.querySelectorAll('.mermaid').entries()) {
+      const { svg } = await mermaid.render(`dbms-diagram-${index}`, diagram.textContent);
+      diagram.innerHTML = svg;
+    }
+  </script>
+</body>
+</html>

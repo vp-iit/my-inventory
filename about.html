@@ -23,16 +23,114 @@
     </nav>
   </header>
   <main id="main" class="shell">
-    <div class="detail notebook-page">
-      <header class="detail-header">
-        <h1>About Vidisha Pandey</h1>
-        <p>I’m Vidisha, an FDE. I started My Inventory as a place to collect what I learn and share the examples that helped me understand it.</p>
-        <p>You can find those write-ups in <a href="landscape.html#posts">Posts</a>.</p>
+    <div class="profile notebook-page">
+      <header class="profile-intro">
+        <div>
+          <h1>Hi, I’m Vidisha Pandey.</h1>
+          <p>I’m a software engineer with six years of experience turning real-world problems into practical software solutions. I enjoy understanding what needs to be solved, exploring how technology can help, and staying close to the code as an idea becomes a working solution.</p>
+        </div>
+        <div class="profile-portrait" aria-hidden="true">
+          <span class="profile-coding-sprite"></span>
+        </div>
       </header>
+      <div class="profile-layout">
+        <div class="profile-story">
+          <section>
+            <h2>Engineering across industries</h2>
+            <p>My experience spans manufacturing, the oil and gas sector within the energy industry, and insurance. Working across these domains has taught me to approach problems with an understanding of their business context and to appreciate that each industry brings its own constraints and requirements.</p>
+            <p>I enjoy working through that complexity, from clarifying the problem statement and translating it into technical requirements to designing and building solutions with open-source tools and AI-assisted development workflows.</p>
+          </section>
+          <section>
+            <h2>How I work and what I’m exploring</h2>
+            <p>My daily work involves writing and reviewing code, mentoring junior engineers, exploring technology stacks, and experimenting with new ways to build software. I care about writing understandable, maintainable code, sharing knowledge, and helping others grow as engineers.</p>
+            <p>I’m particularly curious about how AI can support the software development lifecycle. I explore tools such as GitHub Spec Kit, Caveman, and OpenAI’s developer tools to understand how they can support clearer specifications, better engineering workflows, and more thoughtful implementation.</p>
+          </section>
+          <section>
+            <h2>Why My Inventory exists</h2>
+            <p>Learning rarely follows the boundaries of a single subject. I started My Inventory to bring together what I learn across mathematics, computer science, software engineering, and the broader world of technology in one personal journal.</p>
+            <p>This is where I intend to document ideas, work through algorithms and mathematical concepts, explore system design, and record lessons from building software and experimenting with AI. Some posts will be practical guides, while others will capture questions or ideas I am still working through.</p>
+            <p>I hope these notes become a useful record of my own growth and a starting point for anyone curious about similar topics.</p>
+            <a class="text-link" href="landscape.html#posts">Explore my writing <span aria-hidden="true">↗</span></a>
+          </section>
+        </div>
+        <aside class="profile-summary" aria-label="Profile and interests">
+          <div class="profile-carousel-picker" hidden>
+            <button type="button" data-slide="0" aria-pressed="true">At a glance</button>
+            <button type="button" data-slide="1" aria-pressed="false">Work</button>
+            <button type="button" data-slide="2" aria-pressed="false">Learning</button>
+          </div>
+          <div class="profile-carousel-slides" id="profile-slides">
+            <section aria-labelledby="profile-glance">
+              <h2 id="profile-glance">At a glance</h2>
+              <ul>
+                <li>Software engineer · FDE</li>
+                <li>6 years of experience</li>
+                <li>Manufacturing</li>
+                <li>Energy · Oil and gas</li>
+                <li>Insurance</li>
+              </ul>
+            </section>
+            <section aria-labelledby="profile-work">
+              <h2 id="profile-work">What I work on</h2>
+              <ul>
+                <li>Problem discovery and solution development</li>
+                <li>Code quality and engineering practices</li>
+                <li>Open-source and AI-assisted development</li>
+                <li>Mentoring and knowledge sharing</li>
+              </ul>
+            </section>
+            <section aria-labelledby="profile-learning">
+              <h2 id="profile-learning">What I’m learning</h2>
+              <ul>
+                <li>Mathematics and problem-solving</li>
+                <li>Algorithms and data structures</li>
+                <li>Software and system design</li>
+                <li>AI tools and spec-driven development</li>
+              </ul>
+            </section>
+          </div>
+          <div class="profile-carousel-navigation" hidden>
+            <button type="button" data-direction="-1" aria-label="Previous card" aria-controls="profile-slides">←</button>
+            <span class="profile-carousel-position" aria-hidden="true">1 / 3</span>
+            <button type="button" data-direction="1" aria-label="Next card" aria-controls="profile-slides">→</button>
+          </div>
+        </aside>
+      </div>
     </div>
   </main>
   <footer class="site-footer shell">
     <span>Vidisha Pandey - FDE</span>
   </footer>
+  <script>
+    const summary = document.querySelector('.profile-summary');
+    const viewport = summary.querySelector('.profile-carousel-slides');
+    const slides = [...viewport.querySelectorAll('section')];
+    const picker = summary.querySelector('.profile-carousel-picker');
+    const navigation = summary.querySelector('.profile-carousel-navigation');
+    const buttons = [...picker.querySelectorAll('button')];
+    const position = navigation.querySelector('.profile-carousel-position');
+    let current = 0;
+
+    function showCard(index) {
+      current = (index + slides.length) % slides.length;
+      slides.forEach((slide, i) => { slide.hidden = i !== current; });
+      buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === current)));
+      position.textContent = (current + 1) + ' / ' + slides.length;
+    }
+
+    picker.addEventListener('click', event => {
+      const button = event.target.closest('[data-slide]');
+      if (button) showCard(Number(button.dataset.slide));
+    });
+    navigation.addEventListener('click', event => {
+      const button = event.target.closest('[data-direction]');
+      if (button) showCard(current + Number(button.dataset.direction));
+    });
+
+    showCard(0);
+    picker.hidden = false;
+    navigation.hidden = false;
+    viewport.setAttribute('aria-live', 'polite');
+  </script>
 </body>
 </html>
